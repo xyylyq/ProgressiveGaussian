@@ -1,0 +1,10 @@
+# ninja log v6
+21	10966	7620034225900746	D:/liuyuqi/code/3dgs/gaussian-splatting/submodules/simple-knn/build/temp.win-amd64-cpython-310/Release/simple_knn.obj	b71d8c97bd492919
+1	11123	7620034225698964	D:/liuyuqi/code/3dgs/gaussian-splatting/submodules/simple-knn/build/temp.win-amd64-cpython-310/Release/ext.obj	fe50b40b3a19cfef
+59	32601	7620034226282594	D:/liuyuqi/code/3dgs/gaussian-splatting/submodules/simple-knn/build/temp.win-amd64-cpython-310/Release/spatial.obj	ca749a5dce7f6c8a
+32	13411	7721239709735925	D:/liuyuqi/code/3dgs/gaussian-splatting/submodules/simple-knn/build/temp.win-amd64-cpython-310/Release/ext.obj	83152138eca46cda
+222	15064	7721239726071846	D:/liuyuqi/code/3dgs/gaussian-splatting/submodules/simple-knn/build/temp.win-amd64-cpython-310/Release/simple_knn.obj	b3a6601213302df9
+293	39587	7721239971180486	D:/liuyuqi/code/3dgs/gaussian-splatting/submodules/simple-knn/build/temp.win-amd64-cpython-310/Release/spatial.obj	b94af7f8b24b1aab
+136	13000	7721252397582144	D:/liuyuqi/code/3dgs/gaussian-splatting/submodules/simple-knn/build/temp.win-amd64-cpython-310/Release/simple_knn.obj	e2302cfd19823658
+62	13954	7721252407269726	D:/liuyuqi/code/3dgs/gaussian-splatting/submodules/simple-knn/build/temp.win-amd64-cpython-310/Release/ext.obj	b03ddb375410d869
+206	39369	7721252661091677	D:/liuyuqi/code/3dgs/gaussian-splatting/submodules/simple-knn/build/temp.win-amd64-cpython-310/Release/spatial.obj	f73a27fb4f30c1c1

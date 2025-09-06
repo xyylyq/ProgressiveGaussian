@@ -1,0 +1,117 @@
+# =============================================================================
+# 渐进式3DGS重建配置文件
+# =============================================================================
+
+# ==================== 输入输出配置 ====================
+scene_dir: ""                           # COLMAP场景目录路径（必填，向后兼容）
+train_dir: ""                           # 训练数据目录路径（可选，指向train/子目录）
+val_dir: ""                             # 验证数据目录路径（可选，指向val/子目录）
+output_dir: "./output/progressive/"     # 输出目录路径
+
+# ==================== 核心算法参数 ====================
+# 训练控制参数
+min_points_for_training: 1000           # 训练最小点数要求
+
+# 相机选择参数（步骤1、2）
+camera_selection:
+  initial_group_ratio: 0.10             # 初始相机组大小比例（占总相机数的百分比）
+  min_cameras_per_group: 5              # 每组最少相机数量
+  expansion_ratio: 0.2                  # 相机数扩展比例
+
+# 点云选择参数（步骤3） - 逐相机LOD选点策略
+point_selection:
+  # 指数衰减参数（针对大规模城市场景优化 - Mill19/UrbanScene3D）
+  high_density_ratio: 0.20              # 高密度区域比例（前20%，大规模场景更激进）
+  min_prob: 0.10                        # 最小选择概率（10%，大规模场景更严格）
+  exponential_alpha: 3.0                # 指数衰减参数（3.0，大规模场景更陡峭衰减）
+
+  # 逐相机LOD分层参数（基于距离分位数的三层划分）
+  near_percentile: 20.0                 # 近场分位数阈值（前20%，100%采样）
+  mid_percentile: 60.0                  # 中场分位数阈值（20%-60%，指数衰减采样）
+  # 远场：60%以后，指数衰减采样
+
+  # LOD分层概率策略（大规模场景优化版本）
+  near_probability: 1.0                 # 近场采样概率
+  mid_probability: 0.50                 # 中场基础采样概率
+  far_probability: 0.25                 # 远场基础采样概率
+
+  # 多相机概率融合模式（支持：union|max|mean）
+  probability_merge_mode: "union"
+
+# 约束图像组参数（从Si中选取10%加入累计约束池）
+constraint_images:
+  select_ratio: 0.10                    # 每轮从Si选择的比例
+
+# 选择与约束开关（可做消融）
+selection_toggles:
+  use_adaptive_far_plane: true          # 是否使用自适应far plane
+  use_constraint_pool: true             # 是否启用累计约束相机池
+
+# ==================== 3DGS训练参数 ====================
+# 局部训练设置
+iterations: 30000                       # 每轮局部训练步数
+sh_degree: 3                            # 球谐函数度数
+white_background: false                 # 是否使用白色背景
+
+# 学习率参数
+position_lr_init: 0.00016               # 位置学习率初始值
+position_lr_final: 0.0000016            # 位置学习率最终值
+position_lr_delay_mult: 0.01            # 位置学习率延迟乘数
+position_lr_max_steps: 30000            # 位置学习率最大步数
+
+feature_lr: 0.0025                      # 特征学习率
+opacity_lr: 0.025                       # 不透明度学习率
+scaling_lr: 0.005                       # 缩放学习率
+rotation_lr: 0.001                      # 旋转学习率
+
+# 曝光参数
+exposure_lr_init: 0.01                  # 曝光学习率初始值
+exposure_lr_final: 0.001                # 曝光学习率最终值
+exposure_lr_delay_steps: 0              # 曝光学习率延迟步数
+exposure_lr_delay_mult: 0.0             # 曝光学习率延迟乘数
+
+# 密度化参数
+percent_dense: 0.01                     # 密化百分比
+densify_from_iter: 500                  # 开始密化的迭代
+densify_until_iter: 15000               # 停止密化的迭代
+densification_interval: 100             # 密化间隔
+opacity_reset_interval: 3000            # 不透明度重置间隔
+densify_grad_threshold: 0.0002          # 密化梯度阈值
+
+# 深度正则化参数
+depth_l1_weight_init: 1.0               # 深度L1损失初始权重
+depth_l1_weight_final: 0.01             # 深度L1损失最终权重
+
+# 损失函数参数
+lambda_dssim: 0.2                       # SSIM损失权重
+random_background: false                # 是否使用随机背景
+
+# 优化器设置
+optimizer_type: "default"               # 优化器类型
+
+# ==================== 中间结果和可视化 ====================
+save_intermediate: true                 # 是否保存中间结果
+
+# 3D可视化参数（Open3D）
+enable_3d_visualization: false          # 是否启用3D Open3D可视化
+show_popup_window: false                # 是否显示弹窗
+show_camera_frustums: true              # 是否显示相机视锥
+point_size: 2.0                         # 点云显示大小
+window_width: 1920                      # 3D窗口宽度
+window_height: 1080                     # 3D窗口高度
+
+# ==================== 验证与评估 ====================
+validation:
+  require_separate: false               # 是否强制要求独立验证集（无则报错）
+
+# ==================== 全局点云去重 ====================
+deduplicate:
+  enabled: true                        # 是否在最终阶段进行体素去重
+  voxel_size: 0.01                     # 体素大小（米）
+
+# ==================== 系统配置与复现性 ====================
+device: "cuda"                          # 设备类型
+quiet: false                            # 是否静默模式
+verbose_logging: false                  # 是否启用详细日志
+seed: 42                                # 全局随机种子（保证复现）
+deterministic: true                     # 是否启用确定性（可能降低性能）
